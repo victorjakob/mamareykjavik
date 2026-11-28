@@ -1,5 +1,5 @@
 "use client";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { formatIceland } from "@/lib/eventTime";
@@ -16,6 +16,9 @@ import { Loader2, Ticket, BarChart2, Copy, Banknote, CalendarDays, Clock, Tag } 
 import LoadingSpinner from "@/app/components/ui/LoadingSpinner";
 import ElegantLoadingOverlay from "@/app/components/ui/ElegantLoadingOverlay";
 import FacebookLinkModal from "@/app/components/admin/FacebookLinkModal";
+import { useRole } from "@/hooks/useRole";
+import { apiFetch } from "@/lib/api/client";
+import HostShareChip from "./HostShareChip";
 
 export default function ManageEvents({ initialEvents }) {
   const [events, setEvents] = useState(initialEvents);
@@ -31,6 +34,19 @@ export default function ManageEvents({ initialEvents }) {
     currentLink: "",
   });
   const ITEMS_PER_PAGE = 10;
+
+  // Host share of ticket money: admins only (hosts can open /admin too).
+  const isAdmin = useRole() === "admin";
+  const [hostShareDefault, setHostShareDefault] = useState(null);
+  useEffect(() => {
+    if (!isAdmin) return;
+    apiFetch("/api/admin/event-host-share")
+      .then((d) => setHostShareDefault(d.default_pct))
+      .catch(() => setHostShareDefault(70));
+  }, [isAdmin]);
+  const handleHostShareSaved = useCallback((eventId, pct) => {
+    setEvents((prev) => prev.map((e) => (e.id === eventId ? { ...e, host_share_pct: pct } : e)));
+  }, []);
 
   const filteredEvents = events
     .filter((e) => (showPastEvents ? e.isPast : !e.isPast))
@@ -365,6 +381,9 @@ export default function ManageEvents({ initialEvents }) {
                       <Ticket className="w-2.5 h-2.5" />
                       {event.ticketCount} sold
                     </span>
+                    {isAdmin && (
+                      <HostShareChip event={event} defaultPct={hostShareDefault} onSaved={handleHostShareSaved} />
+                    )}
                   </div>
 
                   {/* Action links */}
