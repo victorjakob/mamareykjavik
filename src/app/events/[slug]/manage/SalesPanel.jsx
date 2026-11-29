@@ -15,8 +15,8 @@ function isk(n) {
 // Payment-processor service fees we absorb, by ticket status. When switched on
 // these come off the gross before the host/venue split, so the split reflects
 // the real net takings rather than the headline amount.
-const FEE_RATE = { paid: 0.05, card: 0.025 }; // online card 5%, card reader 2.5%
-const FEE_LABEL = { paid: "5%", card: "2.5%" };
+const FEE_RATE = { paid: 0.025, card: 0.025 }; // online card and card reader both 2.5% (from 29 Nov 2026; online was 5%)
+const FEE_LABEL = { paid: "2.5%", card: "2.5%" };
 
 // A clearly-tappable labelled switch for the per-method service fee.
 function FeeSwitch({ on, label, onClick }) {

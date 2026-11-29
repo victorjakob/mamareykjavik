@@ -100,7 +100,7 @@ export default function HostShareChip({ event, defaultPct, onSaved }) {
           className="fixed z-50 w-60 rounded-xl p-3 text-[12px]"
           style={{ top: pos.top, left: pos.left, background: "#fff", border: "1px solid #e8ddd3", boxShadow: "0 8px 24px rgba(60,30,10,0.12)" }}
         >
-          <p className="mb-2 text-[#2c1810] font-medium">Host's share of ticket money</p>
+          <p className="mb-2 text-[#2c1810] font-medium">Host&rsquo;s share of ticket money</p>
           <div className="mb-2 flex flex-wrap gap-1">
             {PRESETS.map((p) => (
               <button

@@ -19,7 +19,7 @@ const ONLINE_STATUSES = ["paid"];
 // Service fee we take on online card payments — matches FEE_RATE.paid in
 // the manage hub's SalesPanel. Only applied when the event's
 // fee_online_enabled flag is on (same toggle the sales tab persists).
-const ONLINE_FEE_RATE = 0.05;
+const ONLINE_FEE_RATE = 0.025; // was 5% until 29 Nov 2026 (Teya fee lowered)
 
 export async function buildHostReport(supabase, eventId) {
   const { data: eventRow } = await supabase

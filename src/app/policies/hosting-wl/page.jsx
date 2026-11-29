@@ -162,7 +162,7 @@ export default function HostingWhiteLotusPolicyPage() {
             </h2>
             <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-emerald-900/80">
               <li>
-                If you choose to use our online card payment system, the 5% card
+                If you choose to use our online card payment system, the 2.5% card
                 processing cost is passed through and will be clearly itemized.
               </li>
               <li>
