@@ -1,6 +1,6 @@
 // The till: a kennitala typed at the counter becomes a customer on the bill.
 //
-// Local customers first (free), then the national registry (paid, once per
+// Local customers first (free), then Já Gagnatorg (paid, once per
 // kennitala), and a hit is saved so it is never paid for again. On a
 // not-found the till may send the same kennitala again with a typed name,
 // which is saved with it. Creation is always this automatic path; the till

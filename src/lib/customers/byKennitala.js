@@ -3,13 +3,14 @@
 //   1. `customers` (free). A merged row is followed to its survivor.
 //   2. A name typed at the till after a not-found: saved with the kennitala,
 //      no registry call (staff already saw it is not there).
-//   3. The registry (paid), only for a person's kennitala, only when the
-//      provider is set up, and not again within MISS_TTL_DAYS of a miss.
+//   3. Já Gagnatorg (paid), when JA_API_KEY is set: companies through the
+//      Companies Register, people through the National Register if the key
+//      includes it. A miss is not looked up again within MISS_TTL_DAYS.
 //      A hit creates the customer, so it is never paid for twice.
 //
 // Every paid call is written to `customer_registry_lookups` (when, outcome,
 // no payload) so the cost can be counted.
-import { TILL_SELECT, digitsOf, isCompanyKennitala, isValidKennitala, toTillRow } from "./shared";
+import { TILL_SELECT, digitsOf, isCompanyKennitala, isValidKennitala, toTillRow } from "./shared.js";
 
 export const MISS_TTL_DAYS = 30;
 
@@ -55,9 +56,11 @@ export async function findOrCreateByKennitala({ supabase, provider, kennitala, n
     return { status: "manual", customer: toTillRow(row) };
   }
 
-  // Þjóðskrá is the register of people; a company is typed in by hand.
-  if (isCompanyKennitala(kt)) return { status: "company" };
-  if (!provider) return { status: "registry-off" };
+  // Companies go to Já's Companies Register; people to the National Register
+  // when this key includes it. If the key is missing, or people are not on
+  // the plan, staff type the name and the customer is saved for next time.
+  const kind = isCompanyKennitala(kt) ? "company" : "person";
+  if (!provider) return { status: kind === "company" ? "company" : "registry-off" };
 
   const since = new Date(Date.now() - MISS_TTL_DAYS * 86400_000).toISOString();
   const recent = await supabase
@@ -70,7 +73,8 @@ export async function findOrCreateByKennitala({ supabase, provider, kennitala, n
   if (recent.error) throw recent.error;
   if (recent.data?.length) return { status: "recent-miss" };
 
-  const answer = await provider.lookup(kt);
+  const answer = await provider.lookup(kt, { kind });
+  if (answer.status === "unavailable") return { status: kind === "company" ? "company" : "registry-off" };
   let created = null;
   if (answer.status === "hit") {
     created = await createWithKennitala(supabase, kt, {
@@ -78,7 +82,7 @@ export async function findOrCreateByKennitala({ supabase, provider, kennitala, n
       address: answer.person.address ?? null,
       postal_code: answer.person.postalCode ?? null,
       town: answer.person.town ?? null,
-      created_from: "thjodskra-lookup",
+      created_from: "ja-lookup",
     });
   }
   const log = await supabase.from("customer_registry_lookups").insert({

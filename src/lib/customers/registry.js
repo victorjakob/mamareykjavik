@@ -1,64 +1,89 @@
-// The national registry (Þjóðskrá), for a PERSON's kennitala.
+// Já Gagnatorg national registers API (https://gagnatorg.ja.is/docs/skra/v1/).
 //
-// Þjóðskrá sells register data to businesses through intermediaries, each with
-// its own API. So this is one small interface with one generic HTTP provider,
-// switched on by environment variables, and off when they are unset (the
-// till's local lookup still works, and a not-found lets staff type a name).
+// Used by the till's kennitala lookup (POST /api/pos/customers/by-kennitala).
+// The same key already powers GET /api/pos/company. The key lives only in
+// JA_API_KEY on the mama.is server (never in client-side or till code).
 //
-//   THJODSKRA_API_URL   e.g. https://provider.example/persons/{kt}
-//                       ({kt} is replaced; without it the kennitala is appended)
-//   THJODSKRA_API_KEY   sent as the Authorization header
-//   THJODSKRA_AUTH_SCHEME  optional, e.g. "Bearer" (default) or "" for the raw key
+//   JA_API_KEY  sent as the Authorization header, raw, no "Bearer "
 //
-// Já's company register is NOT used here (Victor: Já stays company-only).
-//
-// lookup(kt) resolves to one of:
+// lookup(kt, { kind }) resolves to one of:
 //   { status: "hit", person: { name, address, postalCode, town } }
-//   { status: "miss", http }      the registry does not know the kennitala
-//   { status: "error", http }     the call failed; not cached as a miss
+//   { status: "miss", http }         the register does not know the kennitala
+//   { status: "unavailable", http }  this key has no access to that register
+//   { status: "error", http }        the call failed; not cached as a miss
 
-const pick = (o, keys) => {
-  for (const k of keys) {
-    const parts = k.split(".");
-    let v = o;
-    for (const p of parts) v = v && typeof v === "object" ? v[p] : undefined;
-    if (v !== undefined && v !== null && String(v).trim() !== "") return v;
+const JA_SKRA = "https://api.ja.is/skra/v1";
+
+const pickNominative = (v) => {
+  if (v == null) return null;
+  if (typeof v === "string" && v.trim()) return v.trim();
+  if (typeof v === "object") {
+    const n = v.nominative ?? v.name ?? v.is;
+    if (typeof n === "string" && n.trim()) return n.trim();
   }
   return null;
 };
 
-/** Field names differ by provider; take the common ones. */
+/** A person object from GET /v1/people/{kt}. */
 export function personFromPayload(payload) {
   const p = payload?.person ?? payload?.data ?? payload?.result ?? payload;
   if (!p || typeof p !== "object") return null;
-  const name = pick(p, ["name", "fullName", "full_name", "nafn", "fullt_nafn"]);
+  const name = typeof p.name === "string" && p.name.trim() ? p.name.trim() : null;
   if (!name) return null;
-  const postal = pick(p, ["postalCode", "postal_code", "postcode", "postnumer", "address.postalCode", "legalAddress.postalCode", "heimilisfang.postnumer"]);
+  const addr = p.permanent_address ?? p.legal_address ?? p.address ?? null;
+  const postal = addr?.postal_code ?? p.postal_code ?? p.postalCode;
   return {
-    name: String(name).trim(),
-    address: (pick(p, ["address.street", "legalAddress.street", "street", "address", "heimilisfang.gata", "heimili"]) ?? null),
+    name,
+    address: pickNominative(addr?.street) ?? (typeof addr === "string" ? addr : null),
     postalCode: postal != null ? String(postal) : null,
-    town: pick(p, ["town", "city", "stadur", "sveitarfelag", "postnumerStadur", "address.town", "address.city", "legalAddress.town", "heimilisfang.stadur"]),
+    town: pickNominative(addr?.town) ?? pickNominative(p.town) ?? pickNominative(p.city),
+  };
+}
+
+/** A business object from GET /v1/businesses/{kt}. */
+export function businessFromPayload(payload) {
+  const b = payload?.business ?? payload?.data ?? payload?.result ?? payload;
+  if (!b || typeof b !== "object") return null;
+  const name = (typeof b.full_name === "string" && b.full_name.trim() && b.full_name.trim())
+    || (typeof b.short_name === "string" && b.short_name.trim() && b.short_name.trim())
+    || (typeof b.name === "string" && b.name.trim() && b.name.trim())
+    || null;
+  if (!name) return null;
+  const addr = b.postal_address ?? b.legal_address ?? null;
+  const postal = addr?.postal_code;
+  return {
+    name,
+    address: pickNominative(addr?.street),
+    postalCode: postal != null ? String(postal) : null,
+    town: pickNominative(addr?.town),
   };
 }
 
 export function getRegistryProvider(env = process.env) {
-  const url = env.THJODSKRA_API_URL;
-  const key = env.THJODSKRA_API_KEY;
-  if (!url || !key) return null;
-  const scheme = env.THJODSKRA_AUTH_SCHEME ?? "Bearer";
+  const key = env.JA_API_KEY;
+  if (!key) return null;
+  // A 401 on /people is remembered for this process, so we don't keep calling
+  // a register this key has no access to (Victor signed up for companies).
+  let peopleDenied = false;
   return {
-    name: "thjodskra",
-    async lookup(kt, fetchImpl = fetch) {
-      const target = url.includes("{kt}") ? url.replace("{kt}", kt) : `${url.replace(/\/$/, "")}/${kt}`;
+    name: "ja-gagnatorg",
+    async lookup(kt, opts = {}, fetchImpl = fetch) {
+      const kind = opts.kind === "company" ? "company" : "person";
+      if (kind === "person" && peopleDenied) return { status: "unavailable", http: 401 };
+      const path = kind === "company" ? "businesses" : "people";
       try {
-        const res = await fetchImpl(target, {
-          headers: { Authorization: scheme ? `${scheme} ${key}` : key, Accept: "application/json" },
+        const res = await fetchImpl(`${JA_SKRA}/${path}/${kt}`, {
+          headers: { Authorization: key, Accept: "application/json" },
           cache: "no-store",
         });
         if (res.status === 404) return { status: "miss", http: 404 };
+        if (res.status === 401 || res.status === 403) {
+          if (kind === "person") peopleDenied = true;
+          return { status: "unavailable", http: res.status };
+        }
         if (!res.ok) return { status: "error", http: res.status };
-        const person = personFromPayload(await res.json().catch(() => null));
+        const body = await res.json().catch(() => null);
+        const person = kind === "company" ? businessFromPayload(body) : personFromPayload(body);
         return person ? { status: "hit", person, http: res.status } : { status: "miss", http: res.status };
       } catch {
         return { status: "error", http: null };
