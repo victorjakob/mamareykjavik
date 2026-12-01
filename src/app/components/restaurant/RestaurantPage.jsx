@@ -18,7 +18,7 @@ import {
   Car,
   Footprints,
 } from "lucide-react";
-import { opensDisplay, openMinutes } from "@/lib/openingTimes";
+import { opensDisplay, closesDisplay, hoursRange, openMinutes, closeMinutes } from "@/lib/openingTimes";
 import TripadvisorReviews from "@/app/restaurant/TripadvisorReviews";
 import DarkBackground from "@/app/components/ui/DarkBackground";
 import { useLanguage } from "@/hooks/useLanguage";
@@ -65,8 +65,7 @@ const MAPS_EMBED =
   "https://www.google.com/maps?q=Bankastr%C3%A6ti%202,%20101%20Reykjav%C3%ADk&output=embed";
 
 // ── Open-now logic (client-side, Reykjavik TZ) ────────────────────────────────
-// OPEN_MIN derives from the launch date at render time — see openMinutes()
-const CLOSE_MIN = 21 * 60; // 21:00
+// OPEN_MIN / CLOSE_MIN come from openingTimes.js
 
 function getReykjavikMinutes() {
   const now = new Date();
@@ -89,16 +88,21 @@ function useOpenStatus(lang) {
     const tick = () => {
       const mins = getReykjavikMinutes();
       const OPEN_MIN = openMinutes();
+      const CLOSE_MIN = closeMinutes();
       const isOpen = mins >= OPEN_MIN && mins < CLOSE_MIN;
       const minsToClose = CLOSE_MIN - mins;
 
       let label;
       if (isOpen && minsToClose <= 60 && minsToClose > 0) {
         label =
-          lang === "is" ? "Opið · Lokar kl. 21:00" : "Open · Closes at 21:00";
+          lang === "is"
+            ? `Opið · Lokar kl. ${closesDisplay()}`
+            : `Open · Closes at ${closesDisplay()}`;
       } else if (isOpen) {
         label =
-          lang === "is" ? "Opið núna · til 21:00" : "Open now · until 21:00";
+          lang === "is"
+            ? `Opið núna · til ${closesDisplay()}`
+            : `Open now · until ${closesDisplay()}`;
       } else {
         label =
           lang === "is"
@@ -124,7 +128,7 @@ const CONTENT = {
       eyebrow: "Bankastræti 2 · Reykjavík",
       title: "Food for the soul",
       sublineTop: "100% plant-based",
-      sublineBottom: "Open daily 11:00 – 21:00",
+      sublineBottom: `Open daily ${hoursRange()}`,
       primaryCta: "Book a table",
       secondaryCta: "See menu",
     },
@@ -204,7 +208,7 @@ const CONTENT = {
       dineIn: {
         eyebrow: "In the restaurant",
         title: "Dine In",
-        body: "Come as you are. Sit, slow down, let us feed you. Open every day, 11:00 – 21:00.",
+        body: `Come as you are. Sit, slow down, let us feed you. Open every day, ${hoursRange()}.`,
         cta: "Book a table",
       },
       delivery: {
@@ -227,7 +231,7 @@ const CONTENT = {
       titleTop: "Bankastræti 2,",
       titleBottom: "101 Reykjavík",
       hoursLabel: "Open daily",
-      hours: "11:00 – 21:00",
+      hours: hoursRange(),
       callLabel: "Call us",
       directionsLabel: "Get directions",
       mapAria: "Map showing Mama Reykjavik at Bankastræti 2",
@@ -272,7 +276,7 @@ const CONTENT = {
         },
         {
           q: "What are your opening hours?",
-          a: "Open every day from 11:00 to 21:00.",
+          a: `Open every day from ${opensDisplay()} to ${closesDisplay()}.`,
         },
         {
           q: "Do you deliver?",
@@ -301,7 +305,7 @@ const CONTENT = {
       eyebrow: "Bankastræti 2 · Reykjavík",
       title: "Matur fyrir sálina",
       sublineTop: "100% plöntubasað",
-      sublineBottom: "Opið alla daga 11:00 – 21:00",
+      sublineBottom: `Opið alla daga ${hoursRange()}`,
       primaryCta: "Bóka borð",
       secondaryCta: "Skoða matseðil",
     },
@@ -387,7 +391,7 @@ const CONTENT = {
       dineIn: {
         eyebrow: "Borða á staðnum",
         title: "Borða á staðnum",
-        body: "Komdu eins og þú ert. Sestu niður, hægðu á og leyfðu okkur að sjá um þig. Opið alla daga 11:00 – 21:00.",
+        body: `Komdu eins og þú ert. Sestu niður, hægðu á og leyfðu okkur að sjá um þig. Opið alla daga ${hoursRange()}.`,
         cta: "Bóka borð",
       },
       delivery: {
@@ -410,7 +414,7 @@ const CONTENT = {
       titleTop: "Bankastræti 2",
       titleBottom: "101 Reykjavík",
       hoursLabel: "Opið alla daga",
-      hours: "11:00 – 21:00",
+      hours: hoursRange(),
       callLabel: "Hringdu",
       directionsLabel: "Sjá leiðarlýsingu",
       mapAria: "Kort sem sýnir Mama Reykjavík á Bankastræti 2",
@@ -455,7 +459,7 @@ const CONTENT = {
         },
         {
           q: "Hvenær er opið?",
-          a: "Opið alla daga frá 11:00 til 21:00.",
+          a: `Opið alla daga frá ${opensDisplay()} til ${closesDisplay()}.`,
         },
         {
           q: "Er heimsending í boði?",

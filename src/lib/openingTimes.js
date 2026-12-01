@@ -1,28 +1,34 @@
 // Single source of truth for restaurant opening hours.
 //
-// Mama opens at 11:00 daily. Breakfast is no longer served. Full menu until 21:00.
+// Mama opens at 11:30 daily. Breakfast is no longer served. Full menu until 20:30.
 // Iceland runs on GMT all year, so UTC calendar dates match Reykjavík.
-// Edit OPEN_HOUR / CLOSE_HOUR here and every page + structured data follows.
+// Edit OPEN_HOUR / OPEN_MINUTE / CLOSE_HOUR / CLOSE_MINUTE here and every page + structured data follows.
 
 export const OPEN_HOUR = 11;
-export const CLOSE_HOUR = 21;
+export const OPEN_MINUTE = 30;
+export const CLOSE_HOUR = 20;
+export const CLOSE_MINUTE = 30;
 
-const pad = (h) => String(h).padStart(2, "0");
+const pad = (n) => String(n).padStart(2, "0");
+
+function formatTime(hour, minute) {
+  return `${pad(hour)}:${pad(minute)}`;
+}
 
 export function opensDisplay() {
-  return `${OPEN_HOUR}:00`;
+  return formatTime(OPEN_HOUR, OPEN_MINUTE);
 }
 
 export function opensSchema() {
-  return `${pad(OPEN_HOUR)}:00`;
+  return formatTime(OPEN_HOUR, OPEN_MINUTE);
 }
 
 export function closesDisplay() {
-  return `${CLOSE_HOUR}:00`;
+  return formatTime(CLOSE_HOUR, CLOSE_MINUTE);
 }
 
 export function closesSchema() {
-  return `${pad(CLOSE_HOUR)}:00`;
+  return formatTime(CLOSE_HOUR, CLOSE_MINUTE);
 }
 
 export function hoursRange() {
@@ -30,5 +36,9 @@ export function hoursRange() {
 }
 
 export function openMinutes() {
-  return OPEN_HOUR * 60;
+  return OPEN_HOUR * 60 + OPEN_MINUTE;
+}
+
+export function closeMinutes() {
+  return CLOSE_HOUR * 60 + CLOSE_MINUTE;
 }
