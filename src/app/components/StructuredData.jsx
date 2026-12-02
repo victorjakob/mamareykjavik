@@ -2,7 +2,6 @@ import { headers } from "next/headers";
 
 import { getPractitionerBySlug } from "@/app/private-session/_lib/data";
 import { opensSchema, closesSchema, opensDisplay, closesDisplay } from "@/lib/openingTimes";
-import { breakfastEnds, breakfastLive } from "@/lib/breakfast";
 
 export default async function StructuredData() {
   // Read pathname from the header set by src/proxy.js — keeps this component
@@ -588,60 +587,11 @@ export default async function StructuredData() {
   const isRestaurantPage = normalizedPathname?.startsWith("/restaurant");
   const isWhiteLotusPage = normalizedPathname?.startsWith("/whitelotus");
   const isKornhladanPage = normalizedPathname?.startsWith("/kornhladan");
-  const isBreakfastPage = normalizedPathname?.startsWith("/breakfast");
   const isEventsPage = normalizedPathname?.startsWith("/events");
   const isCacaoPage = normalizedPathname?.startsWith("/cacao-prep");
   // Match the landing page only — keep /summer-market/apply on Breadcrumb-only
   const isSummerMarketPage = normalizedPathname === "/summer-market";
   const isHomePage = normalizedPathname === "/";
-
-  // Breakfast FAQ — only on /breakfast (no other FAQPage renders on this path)
-  const breakfastFaqSchema = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: [
-      {
-        "@type": "Question",
-        name: "What time is breakfast served at Mama Reykjavik?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `Breakfast is served every day from ${opensDisplay()} to ${breakfastEnds}. We stay open until ${closesDisplay()} for lunch and dinner after that.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Is Mama's breakfast vegan?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Yes — our breakfast is 100% plant-based, like everything at Mama. No meat, fish, dairy or eggs.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Do I need to book a table for breakfast?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: `No booking needed — breakfast is walk-in. Just come as you are between ${opensDisplay()} and ${breakfastEnds}, any day.`,
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Where is Mama Reykjavik's breakfast served?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "At Mama, Bankastræti 2, 101 Reykjavík — in the heart of downtown, one minute from Laugavegur.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "Is there coffee with breakfast?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Yes — organic coffee from espresso to latte, plus matcha, golden milk, raw cacao and herbal teas.",
-        },
-      },
-    ],
-  };
 
   // /private-session/[slug] practitioner pages — single-segment path under
   // /private-session that isn't /admin. Fetch the practitioner so we can
@@ -708,7 +658,6 @@ export default async function StructuredData() {
   // Human-readable labels for known path segments
   const SEGMENT_LABELS = {
     restaurant: "Restaurant",
-    breakfast: "Breakfast",
     menu: "Menu",
     "book-table": "Book a Table",
     whitelotus: "White Lotus",
@@ -885,13 +834,6 @@ export default async function StructuredData() {
         </>
       )}
 
-      {/* Breakfast FAQ — on /breakfast */}
-      {isBreakfastPage && breakfastLive() && (
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(breakfastFaqSchema) }}
-        />
-      )}
 
     </>
   );
