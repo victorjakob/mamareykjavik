@@ -4,6 +4,7 @@
 //
 //   Authorization: Bearer ${CRON_SECRET}
 //   ?dry_run=1   count what would be sent, send nothing
+//   ?card_id=…   only this one card (a test card too), to try it on one phone
 //
 // Apple: an APNs ping to each registered device, which then fetches the new
 // pass from /api/wallet (so the pass code must be deployed first). Google:
@@ -22,17 +23,21 @@ const authorised = (req) =>
 
 export async function POST(request) {
   if (!authorised(request)) return NextResponse.json({ error: "Not authorised" }, { status: 401 });
-  const dry = new URL(request.url).searchParams.get("dry_run") === "1";
+  const params = new URL(request.url).searchParams;
+  const dry = params.get("dry_run") === "1";
+  const only = params.get("card_id");
   const supabase = createServerSupabase();
 
-  const { data: cards, error } = await supabase
+  let query = supabase
     .from("tribe_cards")
     .select("id, access_token, authentication_token, discount_percent, duration_type, expires_at, status, holder_name, metadata")
     .order("created_at");
+  if (only) query = query.eq("id", only);
+  const { data: cards, error } = await query;
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  // Test cards (metadata.test) are never sent anything.
-  const real = (cards ?? []).filter((c) => !c?.metadata?.test);
+  // Test cards (metadata.test) are skipped, unless asked for by id.
+  const real = (cards ?? []).filter((c) => only || !c?.metadata?.test);
   const { data: regs } = await supabase.from("wallet_pass_registrations").select("serial_number");
   const appleSerials = new Set((regs ?? []).map((r) => r.serial_number));
   const onApple = real.filter((c) => appleSerials.has(`tribe-${c.id}`)).length;
