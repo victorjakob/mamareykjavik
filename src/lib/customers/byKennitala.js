@@ -9,7 +9,8 @@
 //      A hit creates the customer, so it is never paid for twice.
 //
 // Every paid call is written to `customer_registry_lookups` (when, outcome,
-// no payload) so the cost can be counted.
+// no payload) so the cost can be counted, even when saving the customer it
+// found then fails.
 import { TILL_SELECT, digitsOf, isCompanyKennitala, isValidKennitala, toTillRow } from "./shared.js";
 
 export const MISS_TTL_DAYS = 30;
@@ -75,15 +76,24 @@ export async function findOrCreateByKennitala({ supabase, provider, kennitala, n
 
   const answer = await provider.lookup(kt, { kind });
   if (answer.status === "unavailable") return { status: kind === "company" ? "company" : "registry-off" };
+  // The lookup is paid for the moment Já answers, whether or not the customer
+  // then saves. So a failed save is held until the lookup is logged: a hit
+  // with no customer_id in the log is a lookup that was paid for and lost.
+  // (5 Dec 2026: a database check refused every save, and nothing was logged.)
   let created = null;
+  let saveError = null;
   if (answer.status === "hit") {
-    created = await createWithKennitala(supabase, kt, {
-      name: answer.person.name,
-      address: answer.person.address ?? null,
-      postal_code: answer.person.postalCode ?? null,
-      town: answer.person.town ?? null,
-      created_from: "ja-lookup",
-    });
+    try {
+      created = await createWithKennitala(supabase, kt, {
+        name: answer.person.name,
+        address: answer.person.address ?? null,
+        postal_code: answer.person.postalCode ?? null,
+        town: answer.person.town ?? null,
+        created_from: "ja-lookup",
+      });
+    } catch (err) {
+      saveError = err;
+    }
   }
   const log = await supabase.from("customer_registry_lookups").insert({
     kennitala: kt,
@@ -93,6 +103,7 @@ export async function findOrCreateByKennitala({ supabase, provider, kennitala, n
     customer_id: created?.id ?? null,
   });
   if (log.error) console.error("registry lookup not logged", log.error);
+  if (saveError) throw saveError;
 
   if (created) return { status: "created", customer: toTillRow(created) };
   return { status: answer.status === "miss" ? "miss" : "error" };

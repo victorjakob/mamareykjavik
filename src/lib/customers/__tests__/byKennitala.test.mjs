@@ -97,3 +97,25 @@ test("a 401 on the person register is not cached as a miss", async () => {
   assert.equal(r.status, "registry-off");
   assert.equal(writes.some((w) => w.table === "customer_registry_lookups"), false);
 });
+
+test("a hit whose save fails is still logged, and still fails", async () => {
+  const { supabase, writes } = fakeDb();
+  const from = supabase.from;
+  // The customer insert is refused, as a database check would refuse it.
+  supabase.from = (table) => {
+    const q = from(table);
+    if (table === "customers") q.single = async () => ({ data: null, error: { code: "23514", message: "check" } });
+    return q;
+  };
+  await assert.rejects(
+    findOrCreateByKennitala({
+      supabase,
+      provider: { name: "ja", lookup: async () => ({ status: "hit", http: 200, person: { name: "Test ehf." } }) },
+      kennitala: COMPANY,
+    }),
+  );
+  const log = writes.find((w) => w.table === "customer_registry_lookups");
+  assert.ok(log, "the paid lookup is in the log");
+  assert.equal(log.row.outcome, "hit");
+  assert.equal(log.row.customer_id, null);
+});
