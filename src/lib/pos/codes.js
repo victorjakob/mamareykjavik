@@ -70,7 +70,53 @@ function companyCard(row) {
   };
 }
 
+function tribeCard(row) {
+  const expired = row.expires_at && new Date(row.expires_at) < new Date();
+  const reason =
+    row.status !== "active" ? `This Tribe card is ${row.status}`
+    : expired ? "This Tribe card has expired"
+    : null;
+  return {
+    kind: "tribe",
+    id: row.id,
+    label: "Tribe card",
+    holder: firstName(row.holder_name),
+    balance: 0,
+    // Not money: a percent off the items staff choose at the till (Victor, 5 Dec).
+    discountPct: Math.max(0, Math.min(100, Number(row.discount_percent) || 0)),
+    expires: row.expires_at ?? null,
+    spendable: !reason,
+    ...(reason ? { reason } : {}),
+  };
+}
+
+function mealCard(row) {
+  const today = new Date().toISOString().slice(0, 10);
+  const meals = Math.max(0, Number(row.meals_remaining) || 0);
+  const outside = (row.valid_from && today < row.valid_from) || (row.valid_until && today > row.valid_until);
+  const reason =
+    row.status === "pending" ? "This meal card was never paid for"
+    : row.status !== "paid" ? `This meal card is ${row.status}`
+    : outside ? (row.valid_from && today < row.valid_from ? "This meal card is not valid yet" : "This meal card has expired")
+    : meals <= 0 ? "No meals are left on this card"
+    : null;
+  return {
+    kind: "meal",
+    id: row.id,
+    label: "Meal card",
+    holder: firstName(row.buyer_name),
+    balance: 0,
+    // Meals, not money: one main dish each (Victor, 5 Dec).
+    meals,
+    expires: row.valid_until ?? null,
+    spendable: !reason,
+    ...(reason ? { reason } : {}),
+  };
+}
+
 const GIFT = "id, status, remaining_balance, expires_at, recipient_name, buyer_name";
+const MEAL = "id, status, meals_remaining, valid_from, valid_until, buyer_name";
+const TRIBE = "id, status, expires_at, holder_name, discount_percent";
 const COMPANY = "id, status, remaining_balance, expiration_type, expiration_date, card_name, company_person, recipient_name";
 
 /** The card a code belongs to, as the till may see it, or null. */
@@ -94,23 +140,14 @@ export async function lookUpCode(supabase, raw) {
       const { data, error } = await supabase.from("custom_cards").select(COMPANY).eq("access_token", parsed.token).maybeSingle();
       if (error) throw error;
       if (data) return companyCard(data);
-    } else {
-      // Recognised, so the till can say what it is; spending them comes next.
-      const table = kind === "meal" ? "meal_cards" : "tribe_cards";
-      const { data, error } = await supabase.from(table).select("id").eq("access_token", parsed.token).maybeSingle();
+    } else if (kind === "tribe") {
+      const { data, error } = await supabase.from("tribe_cards").select(TRIBE).eq("access_token", parsed.token).maybeSingle();
       if (error) throw error;
-      if (data) {
-        return {
-          kind,
-          id: data.id,
-          label: kind === "meal" ? "Meal card" : "Tribe card",
-          holder: null,
-          balance: 0,
-          expires: null,
-          spendable: false,
-          reason: kind === "meal" ? "Meal cards are not taken at the till yet" : "Tribe cards are not taken at the till yet",
-        };
-      }
+      if (data) return tribeCard(data);
+    } else {
+      const { data, error } = await supabase.from("meal_cards").select(MEAL).eq("access_token", parsed.token).maybeSingle();
+      if (error) throw error;
+      if (data) return mealCard(data);
     }
   }
   return null;

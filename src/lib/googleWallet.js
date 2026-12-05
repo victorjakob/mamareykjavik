@@ -252,7 +252,16 @@ function buildLoyaltyObject(card) {
     accountName: card.holder_name,
 
     // Top-line fields shown big on the pass face
-    barcode: undefined, // no QR per user spec — staff verifies visually
+    // A QR code the till scans (Victor, 5 Dec 2026): the member's own card
+    // link, which the till's Gift / code field understands. Live cards only.
+    barcode:
+      isInactive || !card.access_token
+        ? undefined
+        : {
+            type: "QR_CODE",
+            value: `${SITE_URL}/tribe-card/${card.access_token}`,
+            alternateText: "Scan at the till",
+          },
     loyaltyPoints: {
       label: isInactive ? "Mama Tribe" : "Member discount",
       // Expired / revoked cards show the word instead of the number so an

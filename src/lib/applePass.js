@@ -307,6 +307,22 @@ export async function generateTribePass(card) {
     // voided so the wallet shows it as inactive immediately.
     voided: card.status === "revoked" || card.status === "expired",
 
+    // A QR code the till scans (Victor, 5 Dec 2026): the member's own card
+    // link, which the till's Gift / code field understands. Only on a live
+    // card; an expired or revoked pass shows none.
+    ...(isInactive || !card.access_token
+      ? {}
+      : (() => {
+          const code = {
+            format: "PKBarcodeFormatQR",
+            message: `${SITE_URL}/tribe-card/${card.access_token}`,
+            messageEncoding: "iso-8859-1",
+            altText: "Scan at the till",
+          };
+          // `barcode` for older iPhones, `barcodes` for current ones.
+          return { barcode: code, barcodes: [code] };
+        })()),
+
     // Pass auto-update web service. Tells iOS where to phone home for
     // updates when our APNs ping wakes it up. The authenticationToken
     // is the per-card secret stored on tribe_cards.authentication_token —
