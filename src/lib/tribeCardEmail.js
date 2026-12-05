@@ -68,19 +68,30 @@ ${adminUrl}
 
   const html = `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#20150f;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    @media only screen and (max-width: 600px) {
+      .m-body { padding: 8px !important; }
+      .m-full { width: 100% !important; max-width: 100% !important; }
+      .m-px { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+  </style>
+</head>
+<body class="m-body" style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#20150f;">
   <table width="100%" cellpadding="0" cellspacing="0">
     <tr><td align="center">
-      <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eadfd2;">
+      <table class="m-full" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eadfd2;">
         <tr>
-          <td style="padding:28px 32px;background:linear-gradient(135deg,#8a4a20,#5c2e12);color:#fff;">
+          <td class="m-px" style="padding:28px 32px;background:linear-gradient(135deg,#8a4a20,#5c2e12);color:#fff;">
             <p style="margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.85;">Mama · Admin</p>
             <h1 style="margin:0;font-size:26px;font-weight:600;line-height:1.25;">New Tribe Card request</h1>
             <p style="margin:10px 0 0;font-size:14px;line-height:1.6;opacity:.9;">Someone just asked for a Tribe Card. Details below — click through to approve or reject.</p>
           </td>
         </tr>
         <tr>
-          <td style="padding:28px 32px;">
+          <td class="m-px" style="padding:28px 32px;">
             <table width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.7;color:#2f241d;">
               <tr><td style="padding:6px 0;width:110px;color:#8a7261;">Name</td><td style="padding:6px 0;font-weight:600;">${escapeHtml(name)}</td></tr>
               <tr><td style="padding:6px 0;color:#8a7261;">Email</td><td style="padding:6px 0;">${escapeHtml(email)}</td></tr>
@@ -172,16 +183,21 @@ Mama Reykjavík`;
     u + .body .tribe-card-name    { color:#2c1810 !important; }
     u + .body .tribe-card-discount{ color:#1f5c4b !important; }
     u + .body .tribe-card-expiry  { color:#2c1810 !important; }
+    @media only screen and (max-width: 600px) {
+      .m-body { padding: 8px !important; }
+      .m-full { width: 100% !important; max-width: 100% !important; }
+      .m-px { padding-left: 20px !important; padding-right: 20px !important; }
+    }
   </style>
 </head>
-<body class="body" style="margin:0;padding:24px;background:#f5efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2c1810;">
+<body class="body m-body" style="margin:0;padding:24px;background:#f5efe6;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2c1810;">
   <table width="100%" cellpadding="0" cellspacing="0">
     <tr><td align="center">
-      <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:22px;overflow:hidden;border:1px solid #eadfd2;">
+      <table class="m-full" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:22px;overflow:hidden;border:1px solid #eadfd2;">
 
         <!-- Header / warm welcome -->
         <tr>
-          <td style="padding:34px 32px 22px;background:linear-gradient(135deg,#c76a2b 0%,#8a3a14 60%,#1f5c4b 140%);background-color:#8a3a14;color:#ffffff;">
+          <td class="m-px" style="padding:34px 32px 22px;background:linear-gradient(135deg,#c76a2b 0%,#8a3a14 60%,#1f5c4b 140%);background-color:#8a3a14;color:#ffffff;">
             <p style="margin:0 0 10px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#ffffff;opacity:.85;">Mama · Tribe</p>
             <h1 style="margin:0;font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:34px;line-height:1.18;color:#ffffff;">Welcome to the tribe</h1>
             <p style="margin:12px 0 0;font-size:15px;line-height:1.7;color:#ffffff;opacity:.95;">Dear ${escapeHtml(holder_name)}, your Tribe Card is active. Thank you for being part of Mama — your presence is what makes this place warm.</p>
@@ -190,7 +206,7 @@ Mama Reykjavík`;
 
         <!-- Card visual (inlined) -->
         <tr>
-          <td style="padding:28px 32px 10px;" bgcolor="#ffffff">
+          <td class="m-px" style="padding:28px 32px 10px;" bgcolor="#ffffff">
             <div style="border-radius:20px;padding:24px 22px;background:linear-gradient(135deg,#fff8ee 0%,#fbe7d0 52%,#f3cda4 100%);background-color:#fbe7d0;border:1px solid #ecd2b3;">
               <!-- Top row: brand + name on the left, Mama wreath image on the right -->
               <table width="100%" cellpadding="0" cellspacing="0">
@@ -230,7 +246,7 @@ Mama Reykjavík`;
             ? `
         <!-- Wallet badges (Apple + Google) -->
         <tr>
-          <td style="padding:18px 32px 4px;">
+          <td class="m-px" style="padding:18px 32px 4px;">
             <div style="text-align:center;">
               ${
                 walletPassUrl && walletBadgeCid
@@ -255,7 +271,7 @@ Mama Reykjavík`;
 
         <!-- Actions -->
         <tr>
-          <td style="padding:14px 32px 6px;">
+          <td class="m-px" style="padding:14px 32px 6px;">
             <div style="text-align:center;">
               <a href="${escapeHtml(publicCardUrl)}" style="display:inline-block;margin:6px 6px;background:#c76a2b;color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:13px 26px;border-radius:999px;">Open your card</a>
               <a href="${escapeHtml(profileUrl)}" style="display:inline-block;margin:6px 6px;background:transparent;color:#2c1810;text-decoration:none;font-weight:600;font-size:15px;padding:12px 25px;border-radius:999px;border:1.5px solid #c76a2b;">View in profile</a>
@@ -265,7 +281,7 @@ Mama Reykjavík`;
 
         <!-- How to use -->
         <tr>
-          <td style="padding:22px 32px 30px;">
+          <td class="m-px" style="padding:22px 32px 30px;">
             <div style="padding:18px 20px;background:#f7f4ef;border:1px solid #eadfd2;border-radius:14px;">
               <p style="margin:0 0 8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#8a4a20;">How to use it</p>
               <p style="margin:0 0 8px;font-size:14px;line-height:1.7;color:#2f241d;">When you pay, open your card on your profile at mama.is and show it to the team — your discount is applied on the spot.</p>
@@ -298,11 +314,22 @@ Mama Reykjavík`;
 
   const html = `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2c1810;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    @media only screen and (max-width: 600px) {
+      .m-body { padding: 8px !important; }
+      .m-full { width: 100% !important; max-width: 100% !important; }
+      .m-px { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+  </style>
+</head>
+<body class="m-body" style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#2c1810;">
   <table width="100%" cellpadding="0" cellspacing="0">
     <tr><td align="center">
-      <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #eadfd2;">
-        <tr><td style="padding:28px 30px;">
+      <table class="m-full" width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #eadfd2;">
+        <tr><td class="m-px" style="padding:28px 30px;">
           <p style="margin:0 0 4px;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#8a4a20;">Mama · Tribe</p>
           <h1 style="margin:0 0 14px;font-family:Georgia,serif;font-style:italic;font-weight:400;font-size:26px;color:#2c1810;">Thank you for writing</h1>
           <p style="margin:0 0 14px;font-size:15px;line-height:1.7;">Dear ${escapeHtml(holder_name)}, thank you so much for reaching out about a Tribe Card.</p>

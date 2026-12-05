@@ -22,6 +22,7 @@ import {
   Text,
   Link,
 } from "@react-email/components";
+import MobileStyles from "../_components/MobileStyles";
 
 const COLORS = {
   pageBg: "#1a1208",
@@ -60,6 +61,7 @@ export default function WelcomeNewsletter({
       <Head>
         <meta name="color-scheme" content="dark" />
         <meta name="supported-color-schemes" content="dark" />
+        <MobileStyles />
       </Head>
       <Preview>
         A small weekly letter from our table at Bankastr&aelig;ti 2.
@@ -73,6 +75,7 @@ export default function WelcomeNewsletter({
         }}
       >
         <Container
+          className="m-bleed"
           style={{
             margin: "0 auto",
             padding: "40px 16px",
@@ -88,7 +91,7 @@ export default function WelcomeNewsletter({
             }}
           >
             {/* Wordmark */}
-            <Section style={{ padding: "58px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "58px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -117,7 +120,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* ✦ motif */}
-            <Section style={{ padding: "32px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "32px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -132,7 +135,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Eyebrow */}
-            <Section style={{ padding: "30px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "30px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -148,7 +151,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Hero heading */}
-            <Section style={{ padding: "13px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "13px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -165,7 +168,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Body copy */}
-            <Section style={{ padding: "24px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "24px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -228,7 +231,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Sign-off */}
-            <Section style={{ padding: "28px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "28px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -247,7 +250,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Invitation button */}
-            <Section
+            <Section className="m-px"
               style={{
                 padding: "36px 44px 58px",
                 textAlign: "center",
@@ -273,7 +276,7 @@ export default function WelcomeNewsletter({
             </Section>
 
             {/* Footer */}
-            <Section
+            <Section className="m-px"
               style={{
                 background: COLORS.footerBg,
                 padding: "34px 44px",

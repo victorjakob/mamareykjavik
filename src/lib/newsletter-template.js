@@ -108,7 +108,7 @@ function eventCard(ev, appUrl) {
   return `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 28px 0;">
     <tr>
-      <td align="center" style="padding:0 44px;">
+      <td class="m-px" align="center" style="padding:0 44px;">
         <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; max-width:512px;">
           ${imgBlock}
           <tr>
@@ -159,9 +159,9 @@ function heroCard(ev, appUrl) {
   return `
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 12px 0;">
     <tr>
-      <td align="center" style="padding:0 20px;">
+      <td class="m-px-sm" align="center" style="padding:0 20px;">
         <table role="presentation" cellpadding="0" cellspacing="0" style="width:100%; max-width:560px; background-color:#20160f; border:1px solid rgba(255,145,77,0.22); border-radius:14px;">
-          <tr><td style="padding:26px 26px 28px 26px;">
+          <tr><td class="m-card" style="padding:26px 26px 28px 26px;">
             <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
               ${imgBlock}
               <tr><td align="center" style="padding:2px 0 12px 0;">
@@ -216,7 +216,7 @@ export function renderNewsletterHtml({
 
   const moreDivider =
     hero && rest.length
-      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:14px 44px 28px 44px;"><div style="font-family:${FONT_SANS}; font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:${COLORS.muted};">&middot; More this week &middot;</div></td></tr></table>`
+      ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td class="m-px" align="center" style="padding:14px 44px 28px 44px;"><div style="font-family:${FONT_SANS}; font-size:11px; font-weight:600; letter-spacing:3px; text-transform:uppercase; color:${COLORS.muted};">&middot; More this week &middot;</div></td></tr></table>`
       : "";
 
   // Masthead lines. "Mama / REYKJAVÍK" is already printed above, so the big
@@ -232,12 +232,12 @@ export function renderNewsletterHtml({
       : headerTitle;
 
   const kickerRow = kicker.trim()
-    ? `<tr><td align="center" style="padding:30px 44px 0 44px;">
+    ? `<tr><td class="m-px" align="center" style="padding:30px 44px 0 44px;">
             <div style="font-family:${FONT_SANS}; font-size:11px; font-weight:600; letter-spacing:3px; color:${COLORS.orange};">${escapeHtml(kicker)}</div>
           </td></tr>`
     : "";
   const titleRow = title.trim()
-    ? `<tr><td align="center" style="padding:13px 44px 0 44px;">
+    ? `<tr><td class="m-px" align="center" style="padding:13px 44px 0 44px;">
             <div style="font-family:${FONT_SERIF}; font-style:italic; font-weight:600; font-size:38px; line-height:1.2; color:${COLORS.heading};">${escapeHtml(title)}</div>
           </td></tr>`
     : "";
@@ -277,27 +277,36 @@ export function renderNewsletterHtml({
   <title>${escapeHtml(DEFAULT_SUBJECT)}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    @media only screen and (max-width: 600px) {
+      .m-bleed { padding: 0 !important; }
+      .m-full { width: 100% !important; max-width: 100% !important; }
+      .m-px { padding-left: 20px !important; padding-right: 20px !important; }
+      .m-px-sm { padding-left: 12px !important; padding-right: 12px !important; }
+      .m-card { padding: 22px 18px 24px 18px !important; }
+    }
+  </style>
 </head>
 <body style="margin:0; padding:0; background-color:${COLORS.pageBg}; -webkit-text-size-adjust:100%;">
   ${approveBar}
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background-color:${COLORS.pageBg};">
     <tr>
-      <td align="center" style="padding:40px 16px;">
-        <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background-color:${COLORS.cardBg};">
-          <tr><td align="center" style="padding:58px 44px 0 44px;">
+      <td class="m-bleed" align="center" style="padding:40px 16px;">
+        <table class="m-full" role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:600px; max-width:600px; background-color:${COLORS.cardBg};">
+          <tr><td class="m-px" align="center" style="padding:58px 44px 0 44px;">
             <div style="font-family:${FONT_SERIF}; font-size:42px; font-weight:600; letter-spacing:1px; color:${COLORS.heading};">Mama</div>
             <div style="font-family:${FONT_SANS}; font-size:10px; font-weight:600; letter-spacing:4px; color:${COLORS.muted}; padding-top:13px;">REYKJAVÍK</div>
           </td></tr>
-          <tr><td align="center" style="padding:32px 44px 0 44px;">
+          <tr><td class="m-px" align="center" style="padding:32px 44px 0 44px;">
             <div style="font-family:Georgia,'Times New Roman',serif; font-size:13px; line-height:13px; color:${COLORS.orange};">&#10022;</div>
           </td></tr>
           ${kickerRow}
           ${titleRow}
-          <tr><td align="center" style="padding:24px 44px 36px 44px;">
+          <tr><td class="m-px" align="center" style="padding:24px 44px 36px 44px;">
             <p style="font-family:${FONT_SANS}; font-size:16px; line-height:1.75; color:${COLORS.body}; margin:0; text-align:center;">${escapeHtml(introNote || "").replace(/\r\n|\r|\n/g, "<br>")}</p>
           </td></tr>
-          ${eventsHtml || `<tr><td align="center" style="padding:0 44px 36px 44px;"><p style="font-family:${FONT_SANS}; font-size:15px; line-height:1.75; color:${COLORS.body}; margin:0; text-align:center;">Quiet week. We will be back next Monday.</p></td></tr>`}
-          <tr><td align="center" style="padding:8px 44px 36px 44px;">
+          ${eventsHtml || `<tr><td class="m-px" align="center" style="padding:0 44px 36px 44px;"><p style="font-family:${FONT_SANS}; font-size:15px; line-height:1.75; color:${COLORS.body}; margin:0; text-align:center;">Quiet week. We will be back next Monday.</p></td></tr>`}
+          <tr><td class="m-px" align="center" style="padding:8px 44px 36px 44px;">
             <table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background-color:${COLORS.orange}; border-radius:4px;">
               <a href="${escapeHtml(appUrl)}/events" style="display:inline-block; padding:15px 36px; font-family:${FONT_SANS}; font-size:14px; font-weight:600; letter-spacing:0.4px; color:${COLORS.pageBg}; text-decoration:none;">See all events</a>
             </td></tr></table>

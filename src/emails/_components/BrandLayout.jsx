@@ -19,6 +19,7 @@ import {
   Hr,
   Link,
 } from "@react-email/components";
+import MobileStyles from "./MobileStyles";
 
 // Brand tokens — DO NOT diverge from AdminShell.jsx
 const CREAM = "#f9f4ec";
@@ -61,6 +62,7 @@ export default function BrandLayout({
       <Head>
         <meta name="color-scheme" content="light" />
         <meta name="supported-color-schemes" content="light" />
+        <MobileStyles />
       </Head>
       {preview ? <Preview>{preview}</Preview> : null}
       <Tailwind>
@@ -77,6 +79,7 @@ export default function BrandLayout({
         >
           {/* Outer cream surface — full width on mobile, capped on desktop */}
           <Container
+            className="m-outer"
             style={{
               maxWidth: "600px",
               margin: "0 auto",
@@ -146,7 +149,9 @@ export default function BrandLayout({
                   background: `linear-gradient(to right, ${ORANGE} 0%, rgba(255,145,77,0.0) 70%)`,
                 }}
               />
-              <div style={{ padding: "36px 32px 36px" }}>{children}</div>
+              <div className="m-card" style={{ padding: "36px 32px 36px" }}>
+                {children}
+              </div>
             </Section>
 
             {/* ── FOOTER ───────────────────────────────────────────── */}

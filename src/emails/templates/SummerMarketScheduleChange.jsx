@@ -15,6 +15,7 @@ import {
   Text,
   Link,
 } from "@react-email/components";
+import MobileStyles from "../_components/MobileStyles";
 
 const COLORS = {
   pageBg: "#1a1208",
@@ -57,6 +58,7 @@ export default function SummerMarketScheduleChange({
       <Head>
         <meta name="color-scheme" content="dark" />
         <meta name="supported-color-schemes" content="dark" />
+        <MobileStyles />
       </Head>
       <Preview>
         A small change for {affectedDate} at the Summer Market.
@@ -70,6 +72,7 @@ export default function SummerMarketScheduleChange({
         }}
       >
         <Container
+          className="m-bleed"
           style={{
             margin: "0 auto",
             padding: "40px 16px",
@@ -85,7 +88,7 @@ export default function SummerMarketScheduleChange({
             }}
           >
             {/* Wordmark */}
-            <Section style={{ padding: "58px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "58px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -114,7 +117,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Motif */}
-            <Section style={{ padding: "32px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "32px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -129,7 +132,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Eyebrow */}
-            <Section style={{ padding: "30px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "30px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -145,7 +148,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Hero heading */}
-            <Section style={{ padding: "13px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "13px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -162,7 +165,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Body copy */}
-            <Section style={{ padding: "24px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "24px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -203,7 +206,7 @@ export default function SummerMarketScheduleChange({
 
             {/* Time change callout */}
             {originalTime || newTime ? (
-              <Section style={{ padding: "26px 44px 0" }}>
+              <Section className="m-px" style={{ padding: "26px 44px 0" }}>
                 <table
                   role="presentation"
                   cellPadding="0"
@@ -270,7 +273,7 @@ export default function SummerMarketScheduleChange({
 
             {/* Accommodation paragraph (optional) */}
             {accommodation ? (
-              <Section style={{ padding: "22px 44px 0", textAlign: "center" }}>
+              <Section className="m-px" style={{ padding: "22px 44px 0", textAlign: "center" }}>
                 <Text
                   style={{
                     margin: 0,
@@ -286,7 +289,7 @@ export default function SummerMarketScheduleChange({
             ) : null}
 
             {/* Leon callout */}
-            <Section style={{ padding: "26px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "26px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -310,7 +313,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Sign-off */}
-            <Section style={{ padding: "28px 44px 0", textAlign: "center" }}>
+            <Section className="m-px" style={{ padding: "28px 44px 0", textAlign: "center" }}>
               <Text
                 style={{
                   margin: 0,
@@ -329,7 +332,7 @@ export default function SummerMarketScheduleChange({
             </Section>
 
             {/* Footer */}
-            <Section
+            <Section className="m-px"
               style={{
                 background: COLORS.footerBg,
                 padding: "34px 44px",

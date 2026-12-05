@@ -51,13 +51,24 @@ export function buildHostInviteEmailHtml({
 }) {
   return `<!DOCTYPE html>
 <html>
-<body style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#20150f;">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    @media only screen and (max-width: 600px) {
+      .m-body { padding: 8px !important; }
+      .m-full { width: 100% !important; max-width: 100% !important; }
+      .m-px { padding-left: 20px !important; padding-right: 20px !important; }
+    }
+  </style>
+</head>
+<body class="m-body" style="margin:0;padding:24px;background:#f7f4ef;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:#20150f;">
   <table width="100%" cellpadding="0" cellspacing="0">
     <tr>
       <td align="center">
-        <table width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eadfd2;">
+        <table class="m-full" width="620" cellpadding="0" cellspacing="0" style="max-width:620px;background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eadfd2;">
           <tr>
-            <td style="padding:28px 32px;background:linear-gradient(135deg,#1f5c4b,#12362d);color:#fff;">
+            <td class="m-px" style="padding:28px 32px;background:linear-gradient(135deg,#1f5c4b,#12362d);color:#fff;">
               <p style="margin:0 0 8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8;">White Lotus</p>
               <h1 style="margin:0;font-size:28px;font-weight:600;line-height:1.2;">You are invited to host your event with us</h1>
               <p style="margin:12px 0 0;font-size:15px;line-height:1.6;opacity:.92;">
@@ -66,7 +77,7 @@ export function buildHostInviteEmailHtml({
             </td>
           </tr>
           <tr>
-            <td style="padding:30px 32px;">
+            <td class="m-px" style="padding:30px 32px;">
               <p style="margin:0 0 16px;font-size:16px;line-height:1.65;color:#2f241d;">
                 Hi,
               </p>
