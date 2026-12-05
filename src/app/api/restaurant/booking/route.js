@@ -142,7 +142,10 @@ export async function POST(request) {
     // does, and notifyBooking swallows its own failures for that reason.
     await notifyBooking(
       { ...row, ...inserted, access_token: inserted.access_token },
-      { notifyTeam: true },
+      // The guest is told; the team is not (Victor, 5 Dec 2026: routine bookings
+      // would crowd team@mama.is). Groups too large to book online write in
+      // through /api/restaurant/group-enquiry, and that does email the team.
+      { notifyTeam: false },
     );
 
     return NextResponse.json({

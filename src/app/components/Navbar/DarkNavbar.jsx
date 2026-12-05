@@ -510,6 +510,15 @@ export default function DarkNavbar() {
   /** Rent inquiry hero: fade Eat/Menu/… out at top; fade in after scroll. */
   const hideWlRentTopNav = isWlRentPage && !scrolled;
 
+  /**
+   * The booking page (/restaurant/book) is a full-screen journey below
+   * desktop width, with its own back and close. The bar is not drawn there at
+   * all, rather than left for the journey to cover: on iOS this bar is forced
+   * onto its own GPU layer (see below), which can paint it over the journey
+   * whatever the z-index says.
+   */
+  const hideOnBookingJourney = /^\/restaurant\/book\/?$/.test(basePath);
+
   const navbarTree = (
     <>
       {/* ── Fixed top bar ──────────────────────────────────────────────────── */}
@@ -520,7 +529,7 @@ export default function DarkNavbar() {
         (translateZ) + isolation keeps it pinned above everything.
       */}
       <header
-        className="fixed top-0 left-0 right-0 z-[210] pointer-events-none"
+        className={`fixed top-0 left-0 right-0 z-[210] pointer-events-none ${hideOnBookingJourney ? "hidden lg:block" : ""}`}
         style={{
           transform: "translate3d(0,0,0)",
           WebkitTransform: "translate3d(0,0,0)",

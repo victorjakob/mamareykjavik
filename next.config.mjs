@@ -3,6 +3,14 @@ const nextConfig = {
   // Ensure clean builds - Vercel handles this automatically, but this is a safety measure
   cleanDistDir: true,
 
+  // Development only: lets a phone or tablet on the same network open the
+  // dev server by the Mac's address (http://172.20.10.4:3001 and the like).
+  // Without it Next blocks its own dev scripts for that address, the page
+  // arrives as HTML that never starts up, and anything that animates in stays
+  // invisible. Every private range, because the Mac's address moves with the
+  // network it is on. No effect on the deployed site.
+  allowedDevOrigins: ["192.168.*.*", "172.*.*.*", "10.*.*.*"],
+
   // Strip console.* calls from production bundles to keep the client bundle
   // lean and avoid leaking internals via DevTools. We keep console.error so
   // real errors still surface in Vercel logs (and any Sentry-style pipe).

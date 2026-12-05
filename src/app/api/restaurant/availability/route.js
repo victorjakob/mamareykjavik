@@ -34,8 +34,17 @@ export async function GET(request) {
       .single();
     if (settingsError) throw settingsError;
 
-    if ((settings.closed_dates ?? []).includes(date)) {
-      return NextResponse.json({ date, party, closed: true, slots: [] });
+    // Days the restaurant is shut (holidays), from today on, so the booking
+    // page can grey them out on the calendar instead of letting a guest pick
+    // one and only then hear it is closed.
+    const now = new Date();
+    const todayIso = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+      .toISOString()
+      .slice(0, 10);
+    const closedDates = (settings.closed_dates ?? []).map(String).filter((d) => d >= todayIso).sort();
+
+    if (closedDates.includes(date)) {
+      return NextResponse.json({ date, party, closed: true, slots: [], closedDates });
     }
 
     if (party > settings.online_party_limit) {
@@ -46,6 +55,7 @@ export async function GET(request) {
         // A party this size is a conversation, not a form.
         tooLarge: true,
         onlinePartyLimit: settings.online_party_limit,
+        closedDates,
       });
     }
 
@@ -62,10 +72,6 @@ export async function GET(request) {
     let slots = availability(bookings ?? [], settings, date, party);
 
     // Nothing in the past, and nothing inside the lead time.
-    const now = new Date();
-    const todayIso = new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
-      .toISOString()
-      .slice(0, 10);
     if (date === todayIso) {
       const earliest = now.getHours() * 60 + now.getMinutes() + settings.lead_time_minutes;
       slots = slots.filter((s) => minutesOf(s.time) >= earliest);
@@ -78,6 +84,7 @@ export async function GET(request) {
       party,
       slots: slots.map(({ time, free }) => ({ time, free })),
       onlinePartyLimit: settings.online_party_limit,
+      closedDates,
     });
   } catch (err) {
     console.error("availability failed", err);

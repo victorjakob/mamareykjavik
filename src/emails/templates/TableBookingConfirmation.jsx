@@ -2,8 +2,9 @@
 // mama.is or from the till.
 //
 // Bilingual on purpose: one email, Icelandic first when that is the guest's
-// language, rather than two templates to keep in step. The reference is the
-// thing a guest reads out on the telephone, so it is the loudest item here.
+// language, rather than two templates to keep in step. The reference is only
+// needed if the guest rings, so it is one quiet line at the foot, not a field
+// beside the day and the time.
 
 import BrandLayout, { BRAND } from "../_components/BrandLayout";
 import BrandHeading from "../_components/BrandHeading";
@@ -17,9 +18,12 @@ const COPY = {
     eyebrow: "Mama · Restaurant",
     heading: (n) => `See you soon, ${n}.`,
     intro: "Your table is booked. Here it is in full:",
+    changedHeading: (n) => `Your booking is updated, ${n}.`,
+    changedIntro: "Here are the new details:",
+    was: (w) => `Before: ${w}`,
     when: "When",
     people: "People",
-    reference: "Reference",
+    reference: (r) => `Booking reference ${r} · only needed if you ring us`,
     manage: "Change or cancel this booking",
     note: "Running late or need to change something? Use the button above, or ring us on +354 766 6262.",
     request: "What you told us",
@@ -30,9 +34,12 @@ const COPY = {
     eyebrow: "Mama · Veitingastaður",
     heading: (n) => `Sjáumst fljótlega, ${n}.`,
     intro: "Borðið þitt er bókað. Hér er bókunin:",
+    changedHeading: (n) => `Bókuninni hefur verið breytt, ${n}.`,
+    changedIntro: "Hér er nýja bókunin:",
+    was: (w) => `Áður: ${w}`,
     when: "Hvenær",
     people: "Fjöldi",
-    reference: "Bókunarnúmer",
+    reference: (r) => `Bókunarnúmer ${r} · aðeins ef þú hringir`,
     manage: "Breyta eða afbóka",
     note: "Seinkar þér eða þarftu að breyta einhverju? Notaðu hnappinn hér fyrir ofan, eða hringdu í +354 766 6262.",
     request: "Það sem þú sagðir okkur",
@@ -49,6 +56,10 @@ export default function TableBookingConfirmation({
   request = null,
   manageUrl = null,
   language = "en",
+  // "changed" when the guest moved it: same email, new words at the top.
+  variant = "new",
+  // What it was before a change, already written out ("Saturday 12 December · 11:30 · 2 people").
+  was = null,
 } = {}) {
   const t = COPY[language] ?? COPY.en;
   const firstName = (name || "").split(" ")[0] || "friend";
@@ -67,14 +78,21 @@ export default function TableBookingConfirmation({
 
   return (
     <BrandLayout preview={t.preview(pretty, time)} eyebrow={t.eyebrow}>
-      <BrandHeading size="lg">{t.heading(firstName)}</BrandHeading>
-      <BrandText>{t.intro}</BrandText>
+      <BrandHeading size="lg">
+        {variant === "changed" ? t.changedHeading(firstName) : t.heading(firstName)}
+      </BrandHeading>
+      <BrandText>{variant === "changed" ? t.changedIntro : t.intro}</BrandText>
 
       <BrandDataRow label={t.when} value={`${pretty} · ${time}`} />
       <BrandDataRow label={t.people} value={t.people_n(party)} />
-      <BrandDataRow label={t.reference} value={reference} mono emphasis />
 
       {request ? <BrandDataRow label={t.request} value={request} /> : null}
+
+      {variant === "changed" && was ? (
+        <BrandText tone="muted" align="center" style={{ fontSize: "13px", color: BRAND.TEXT_MUTED }}>
+          {t.was(was)}
+        </BrandText>
+      ) : null}
 
       {manageUrl ? (
         <BrandButton href={manageUrl}>{t.manage}</BrandButton>
@@ -82,6 +100,14 @@ export default function TableBookingConfirmation({
 
       <BrandText tone="muted" style={{ marginTop: "18px", color: BRAND.TEXT_MUTED }}>
         {t.note}
+      </BrandText>
+
+      <BrandText
+        tone="muted"
+        align="center"
+        style={{ marginTop: "22px", fontSize: "12px", color: BRAND.TEXT_MUTED }}
+      >
+        {t.reference(reference)}
       </BrandText>
     </BrandLayout>
   );

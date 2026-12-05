@@ -141,6 +141,10 @@ export default function ContactChatbox() {
   // doesn't cover the last cell; restore the normal position from md up where
   // that bar is hidden.
   const onRestaurant = /^\/(is\/)?restaurant\/?$/.test(pathname);
+  // The booking page (/restaurant/book) is one focused journey with its own
+  // button at the bottom of the screen or panel; the launcher would sit on
+  // top of that button at every size, so it is not shown there at all.
+  const onBookingJourney = /^\/(is\/)?restaurant\/book\/?$/.test(pathname);
   const launcherBottom = onRestaurant
     ? "bottom-[calc(80px_+_env(safe-area-inset-bottom))] md:bottom-6"
     : "bottom-4 sm:bottom-6";
@@ -169,7 +173,7 @@ export default function ContactChatbox() {
     if (mobileNavOpen && open) setOpen(false);
   }, [mobileNavOpen, open]);
 
-  if (isMobile === null || hideChatbox) return null;
+  if (isMobile === null || hideChatbox || onBookingJourney) return null;
 
   // The hamburger nav exists below `lg` (≈1024px), i.e. phones AND tablets.
   // The mobile-menu-toggle event only fires from that nav, so this single

@@ -8,6 +8,7 @@
 import { NextResponse } from "next/server";
 import { createServerSupabase } from "@/util/supabase/server";
 import { roomTakes, minutesOf } from "@/lib/restaurant/availability";
+import { notifyBookingChange } from "@/lib/restaurant/notify";
 
 export const dynamic = "force-dynamic";
 
@@ -56,7 +57,11 @@ export async function PATCH(request) {
     const supabase = createServerSupabase();
     const { data: existing, error: readError } = await supabase
       .from("restaurant_bookings")
-      .select("id, booking_date, booking_time, party, status")
+      // Contact details are read only to tell the guest and the team below;
+      // they never go back to the browser.
+      .select(
+        "id, booking_date, booking_time, party, status, reference_id, contact_name, contact_email, contact_phone, request, language, access_token"
+      )
       .eq("access_token", token)
       .maybeSingle();
     if (readError) throw readError;
@@ -73,6 +78,8 @@ export async function PATCH(request) {
         .update({ status: "cancelled", cancelled_at: new Date().toISOString(), table_ids: [] })
         .eq("id", existing.id);
       if (error) throw error;
+      // After the update, never before: the cancellation stands whatever the email does.
+      await notifyBookingChange({ ...existing, status: "cancelled" }, { kind: "cancelled" });
       return NextResponse.json({ cancelled: true });
     }
 
@@ -94,6 +101,10 @@ export async function PATCH(request) {
         { error: "tooLarge", onlinePartyLimit: settings.online_party_limit },
         { status: 409 }
       );
+    }
+    // A closed day (holidays, booking_settings.closed_dates) cannot be moved onto either.
+    if ((settings.closed_dates ?? []).includes(date)) {
+      return NextResponse.json({ error: "closed" }, { status: 409 });
     }
     const open = minutesOf(String(settings.open_from).slice(0, 5));
     const last = minutesOf(String(settings.open_to).slice(0, 5)) - settings.last_booking_before_close;
@@ -136,6 +147,19 @@ export async function PATCH(request) {
       .select(FIELDS)
       .single();
     if (error) throw error;
+
+    const before = {
+      date: existing.booking_date,
+      time: String(existing.booking_time).slice(0, 5),
+      party: existing.party,
+    };
+    // Only when something actually moved: saving the same thing sends nothing.
+    if (before.date !== date || before.time !== time || before.party !== party) {
+      await notifyBookingChange(
+        { ...existing, booking_date: date, booking_time: time, party },
+        { kind: "changed", before }
+      );
+    }
 
     return NextResponse.json({ booking: data });
   } catch (err) {

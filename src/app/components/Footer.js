@@ -28,8 +28,15 @@ export function Footer() {
     return null;
   }
 
+  // Below desktop the booking page (/restaurant/book) is a full-screen
+  // journey. A footer under it only gives the page something to scroll to:
+  // on a phone it rubber-bands into view behind the journey and sticks.
+  const onBookingJourney = /^\/(is\/)?restaurant\/book\/?$/.test(pathname || "");
+
   return (
-    <footer className="relative w-full overflow-hidden bg-[#110f0d] text-[#f0ebe3]">
+    <footer
+      className={`relative w-full overflow-hidden bg-[#110f0d] text-[#f0ebe3] ${onBookingJourney ? "hidden lg:block" : ""}`}
+    >
       {/* Top gradient border */}
       <div className="relative z-10 h-px w-full bg-gradient-to-r from-transparent via-[#ff914d]/20 to-transparent" />
 
