@@ -70,7 +70,12 @@ export async function GET(request) {
       .order("booking_time");
     if (error) throw error;
 
-    return json({ bookings: data ?? [] });
+    // Days the restaurant is shut (holidays), so the till can warn when a
+    // booking is taken for one. Said there, not refused: staff decide.
+    const { data: settings } = await supabase.from("booking_settings").select("closed_dates").eq("id", 1).maybeSingle();
+    const closedDates = (settings?.closed_dates ?? []).map(String).sort();
+
+    return json({ bookings: data ?? [], closedDates });
   } catch (err) {
     console.error("pos bookings read failed", err);
     return json({ error: "Could not read bookings" }, { status: 500 });

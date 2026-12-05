@@ -6,6 +6,7 @@ import BrandLayout, { BRAND } from "../_components/BrandLayout";
 import BrandHeading from "../_components/BrandHeading";
 import BrandText from "../_components/BrandText";
 import BrandButton from "../_components/BrandButton";
+import BrandQr from "../_components/BrandQr";
 
 export default function CustomCardUpdated({
   recipientName = "friend",
@@ -28,6 +29,8 @@ export default function CustomCardUpdated({
       </BrandText>
 
       <BrandButton href={cardUrl}>View your card</BrandButton>
+
+      <BrandQr cardUrl={cardUrl} />
 
       <BrandText style={{ marginTop: "26px" }}>With warmth,</BrandText>
       <BrandText

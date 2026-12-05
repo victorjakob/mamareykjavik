@@ -15,6 +15,7 @@ import {
 import { formatPrice } from "@/util/IskFormat";
 import { format } from "date-fns";
 import { toast } from "react-hot-toast";
+import { cardQrFor } from "@/lib/pos/cardQr";
 
 export default function CustomCardPage() {
   const params = useParams();
@@ -366,6 +367,26 @@ export default function CustomCardPage() {
                     </motion.p>
                   )}
                 </motion.div>
+
+                {/* QR for the till's Gift / code field (Victor, 5 Dec 2026). */}
+                {isActive && cardQrFor("custom", token) && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.55 }}
+                    className="mb-10 flex flex-col items-center"
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element -- a PNG from our own route */}
+                    <img
+                      src={cardQrFor("custom", token)}
+                      alt="Card QR code"
+                      width={176}
+                      height={176}
+                      className="rounded-2xl bg-white p-2"
+                    />
+                    <p className="mt-3 text-sm text-gray-400">Show this at the till</p>
+                  </motion.div>
+                )}
 
                 {/* Payment Section */}
                 {isActive && (

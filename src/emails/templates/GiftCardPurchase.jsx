@@ -9,6 +9,8 @@ import BrandText from "../_components/BrandText";
 import BrandButton from "../_components/BrandButton";
 import BrandDataRow from "../_components/BrandDataRow";
 import BrandCallout from "../_components/BrandCallout";
+import BrandQr from "../_components/BrandQr";
+import { GIFT_CARD_QR } from "../../lib/pos/cardQr";
 
 const DELIVERY_INSTRUCTIONS = {
   email:
@@ -65,6 +67,7 @@ export default function GiftCardPurchase({
             This link gives you instant access to your gift card. No login —
             bookmark it for easy access.
           </BrandText>
+          {GIFT_CARD_QR ? <BrandQr cardUrl={magicLinkUrl} /> : null}
         </>
       ) : null}
 

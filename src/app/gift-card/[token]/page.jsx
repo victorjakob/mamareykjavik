@@ -16,6 +16,7 @@ import {
 import { formatPrice } from "@/util/IskFormat";
 import { format } from "date-fns";
 import { toast } from "react-hot-toast";
+import { GIFT_CARD_QR, cardQrFor } from "@/lib/pos/cardQr";
 
 export default function GiftCardPage() {
   const params = useParams();
@@ -284,6 +285,21 @@ export default function GiftCardPage() {
                       Use this code at Mama Reykjavik
                     </p>
                   </div>
+                </div>
+              )}
+
+              {/* QR for the till's Gift / code field: on at cut-over (GIFT_CARD_QR). */}
+              {GIFT_CARD_QR && isPaid && cardQrFor("gift", token) && (
+                <div className="mb-4 sm:mb-6 flex flex-col items-center rounded-xl bg-gray-50 p-4">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a PNG from our own route */}
+                  <img
+                    src={cardQrFor("gift", token)}
+                    alt="Gift card QR code"
+                    width={176}
+                    height={176}
+                    className="rounded-xl bg-white p-2"
+                  />
+                  <p className="mt-2 text-xs sm:text-sm text-gray-500">Show this at the till</p>
                 </div>
               )}
 

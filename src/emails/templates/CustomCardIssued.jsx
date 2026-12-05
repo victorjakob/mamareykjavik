@@ -9,6 +9,7 @@ import BrandText from "../_components/BrandText";
 import BrandButton from "../_components/BrandButton";
 import BrandDataRow from "../_components/BrandDataRow";
 import BrandCallout from "../_components/BrandCallout";
+import BrandQr from "../_components/BrandQr";
 
 function fmtIsk(amount) {
   const pretty = new Intl.NumberFormat("is-IS")
@@ -72,6 +73,8 @@ export default function CustomCardIssued({
       >
         Click above to access your card and check the balance any time.
       </BrandText>
+
+      <BrandQr cardUrl={cardUrl} />
 
       {expirationType === "date" && expiryDateFormatted ? (
         <BrandDataRow label="Expires" value={expiryDateFormatted} />
